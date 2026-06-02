@@ -1,3 +1,4 @@
+require('dotenv').config(); // <-- 1. Importar dotenv al inicio
 const express = require('express');
 const { Pool } = require('pg'); 
 const cors = require('cors');
@@ -7,17 +8,17 @@ const jwt = require('jsonwebtoken');
 const app = express();
 const port = 3000;
 
-// Configuración de Supabase
+// Configuración de Supabase oculta
 const pool = new Pool({
-    connectionString: 'postgresql://postgres.nzhojubnimqpwkomwhtw:kq7W1sxFMAvE7AxP@aws-1-us-east-1.pooler.supabase.com:6543/postgres',
+    connectionString: process.env.DATABASE_URL, // <-- OCULTO
     ssl: {
-        rejectUnauthorized: false // <-- Esto apaga la paranoia de Node.js y permite conectar
+        rejectUnauthorized: false 
     }
 });
 
-// Secret key for JWT
-const JWT_SECRET = 'your_jwt_secret_key_very_secure'; 
-const API_KEY = 'Admin1234'; 
+// Claves secretas ocultas
+const JWT_SECRET = process.env.JWT_SECRET; // <-- OCULTO
+const API_KEY = process.env.API_KEY;       // <-- OCULTO
 
 // Middleware para validar API Key o JWT
 async function validarAcceso(req, res, next) {
