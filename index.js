@@ -161,6 +161,31 @@ app.post('/personas', validarAcceso, async (req, res) => {
     }
 });
 
+app.post('/verificar-correo', async (req, res) => {
+    // Recibimos 'email' desde el fetch de tu frontend
+    const { email } = req.body; 
+
+    try {
+        // Hacemos la consulta usando pool.query (PostgreSQL) 
+        // Buscamos en tu tabla core_persona por la columna correo
+        const result = await pool.query(
+            "SELECT * FROM core_persona WHERE correo = $1",
+            [email]
+        );
+
+        if (result.rows.length > 0) {
+            // El correo SÍ está en la base de datos
+            res.status(200).json({ mensaje: "Correo encontrado" });
+        } else {
+            // El correo NO existe
+            res.status(404).json({ error: "Correo no encontrado" });
+        }
+    } catch (error) {
+        console.error('Error al verificar correo:', error);
+        res.status(500).json({ error: "Error en el servidor" });
+    }
+});
+
 // Actualizar persona entera (PUT)
 app.put('/personas/:rut', validarAcceso, async (req, res) => {
     const rut = req.params.rut;
